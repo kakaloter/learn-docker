@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>项目进度跟踪看板</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>项目进度跟踪看板</h1>
+            <button class="btn btn-primary" onclick="showAddModal()">+ 新增项目</button>
+        </header>
+
+        <!-- 筛选栏 -->
+        <div class="filter-bar">
+            <label>项目阶段：</label>
+            <select id="phaseFilter" onchange="loadProjects()">
+                <option value="">全部</option>
+                <option value="未开始">未开始</option>
+                <option value="立项材料编制">立项材料编制</option>
+                <option value="立项评审">立项评审</option>
+                <option value="立项完成及采购">立项完成及采购</option>
+                <option value="项目执行">项目执行</option>
+                <option value="结项">结项</option>
+            </select>
+            <button class="btn btn-secondary" onclick="showEmailLogs()">邮件发送记录</button>
+        </div>
+
+        <!-- 项目列表 -->
+        <div id="projectList" class="project-grid"></div>
+    </div>
+
+    <!-- 新增/编辑项目弹窗 -->
+    <div id="projectModal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">新增项目</h2>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <form id="projectForm" onsubmit="saveProject(event)">
+                <input type="hidden" id="projectId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>项目编号</label>
+                        <input type="text" id="projectCode" placeholder="例如：PRJ-2026-001">
+                    </div>
+                    <div class="form-group">
+                        <label>项目名称 *</label>
+                        <input type="text" id="projectName" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>预算金额（元）</label>
+                        <input type="number" id="budget" step="0.01" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>合同金额（元）</label>
+                        <input type="number" id="contractAmount" step="0.01" min="0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>项目阶段</label>
+                    <select id="phase">
+                        <option value="未开始">未开始</option>
+                        <option value="立项材料编制">立项材料编制</option>
+                        <option value="立项评审">立项评审</option>
+                        <option value="立项完成及采购">立项完成及采购</option>
+                        <option value="项目执行">项目执行</option>
+                        <option value="结项">结项</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>立项完成时间（或计划）</label>
+                        <input type="date" id="approvalDate">
+                    </div>
+                    <div class="form-group">
+                        <label>合同签订时间（或计划）</label>
+                        <input type="date" id="contractSignDate">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>预计付款时间及金额（每行格式：YYYY-MM-DD  XX元）</label>
+                    <textarea id="expectedPaymentDates" rows="4" placeholder="2026-07-15  100000元&#10;2026-09-30  150000元&#10;2026-12-20  230000元"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>项目联系人</label>
+                        <input type="text" id="contactPerson">
+                    </div>
+                    <div class="form-group">
+                        <label>联系人邮箱</label>
+                        <input type="email" id="contactEmail">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+                <div class="form-group" style="margin-top: 16px; border-top: 1px solid #eee; padding-top: 16px;">
+                    <label>变更理由（仅编辑时填写）</label>
+                    <textarea id="changeReason" rows="2" placeholder="说明本次修改的原因"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>操作人（可选）</label>
+                    <input type="text" id="changedBy" placeholder="例如：张三">
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 项目详情弹窗 -->
+    <div id="detailModal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>项目详情</h2>
+                <span class="close" onclick="closeDetailModal()">&times;</span>
+            </div>
+            <div id="detailContent"></div>
+        </div>
+    </div>
+
+    <!-- 邮件记录弹窗 -->
+    <div id="emailLogModal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>邮件发送记录</h2>
+                <span class="close" onclick="closeEmailLogModal()">&times;</span>
+            </div>
+            <div id="emailLogContent"></div>
+        </div>
+    </div>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>
